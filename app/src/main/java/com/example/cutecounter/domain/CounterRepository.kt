@@ -8,4 +8,5 @@ interface CounterRepository {
     suspend fun increment(id: Long, value: Int)
     suspend fun decrement(id: Long, value: Int)
     suspend fun reset(id: Long)
+    suspend fun deleteCounter(id: Long)
 }

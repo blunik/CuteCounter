@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.navigation.NavType
@@ -19,18 +20,19 @@ import com.example.cutecounter.ui.presentation.screen.CounterListScreen
 import com.example.cutecounter.ui.theme.CuteCounterTheme
 
 class MainActivity : ComponentActivity() {
+    private lateinit var viewModel: CounterViewModel
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        viewModel = CounterProviders.provideCounterViewModel(this)
+
         setContent {
             CuteCounterTheme {
                 val navController = rememberNavController()
 
-                val viewModel: CounterViewModel =
-                    CounterProviders.provideCounterViewModel(this@MainActivity)
 
                 NavHost(navController, startDestination = Screen.CounterList.route) {
-                    composable(Screen.CounterList.route) {
+                    composable(route = Screen.CounterList.route) {
 
                         val counters by viewModel.counters.collectAsState()
 
@@ -38,13 +40,14 @@ class MainActivity : ComponentActivity() {
                             counters = counters,
                             onAddCounter = { name -> viewModel.addCounter(name) },
                             onCounterDetailClick = { id ->
-                                navController.navigate(Screen.CounterDetail.createRoute(id))
-                            }
+                                navController.navigate(route = Screen.CounterDetail.createRoute(id))
+                            },
+                            onDeleteCounter = { viewModel.deleteCounter(it) }
                         )
                     }
 
                     composable(
-                        Screen.CounterDetail.route,
+                        route = Screen.CounterDetail.route,
                         arguments = listOf(navArgument("counterId") {
                             type =
                                 NavType.LongType
@@ -60,14 +63,15 @@ class MainActivity : ComponentActivity() {
                         CounterDetailScreen(
                             counter = counter,
                             onIncrement = { viewModel.increment(counter.id, value = it) },
-                            onDecrement = { viewModel.decrement(counter.id, value = it) }
+                            onDecrement = { viewModel.decrement(counter.id, value = it) },
+                            onReset = { viewModel.onReset(counter.id) }
                         )
-
                     }
-
                 }
             }
         }
     }
+
+
 }
 

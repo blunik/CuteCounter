@@ -21,8 +21,7 @@ internal class CounterRepositoryImpl(
     }
 
     override suspend fun addCounter(name: String) {
-        dao.insert(CounterEntity(name = name, value = 9))
-
+        dao.insert(CounterEntity(name = name, value = 0))
     }
 
     override suspend fun increment(id: Long, value: Int) {
@@ -35,5 +34,9 @@ internal class CounterRepositoryImpl(
 
     override suspend fun reset(id: Long) {
         dao.reset(id)
+    }
+
+    override suspend fun deleteCounter(id: Long) {
+        dao.delete(id)
     }
 }

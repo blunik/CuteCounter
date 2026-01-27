@@ -1,19 +1,25 @@
 package com.example.cutecounter.ui.presentation.screen
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FloatingActionButton
+
+import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -32,21 +38,28 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.cutecounter.domain.Counter
-import com.example.cutecounter.ui.theme.CommonBackground
 import com.example.cutecounter.ui.theme.CuteCounterTheme
+import com.example.cutecounter.ui.theme.SecondaryBackground
 
 @Composable
 internal fun CounterListScreen(
     counters: List<Counter>,
     onAddCounter: (String) -> Unit,
     onCounterDetailClick: (Long) -> Unit,
+    onDeleteCounter: (Long) -> Unit,
 ) {
     var counterNewName by remember { mutableStateOf("") }
     var showDialog by remember { mutableStateOf(false) }
     Scaffold(
         floatingActionButton = {
-            FloatingActionButton(onClick = { showDialog = true }) {
-                Text("+")
+            FloatingActionButton(
+                modifier = Modifier.size(72.dp),
+                containerColor = SecondaryBackground,
+                contentColor = Color.Black,
+                shape = FloatingActionButtonDefaults.shape,
+                onClick = { showDialog = true }
+            ) {
+                Text("+", fontSize = 32.sp)
             }
         }
     ) { paddingValues ->
@@ -58,32 +71,48 @@ internal fun CounterListScreen(
         ) {
             items(counters) { counter ->
                 Card(
+                    colors = CardDefaults.cardColors(
+                        containerColor = SecondaryBackground,
+                        contentColor = Color.Black
+                    ),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(8.dp)
-                        .clickable { onCounterDetailClick(counter.id) }
+                        .padding(16.dp)
                 ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.SpaceBetween,
-                        horizontalAlignment = Alignment.CenterHorizontally,
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
 
-                        Text(
-                            modifier = Modifier.fillMaxWidth(),
-                            text = counter.name,
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontSize = 60.sp,
-                            textAlign = TextAlign.Center,
-                        )
-                        Text(
-                            modifier = Modifier.fillMaxWidth(),
-                            text = counter.value.toString(),
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontSize = 60.sp,
-                            textAlign = TextAlign.Center,
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable { onCounterDetailClick(counter.id) },
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = counter.name,
+                                fontSize = 30.sp,
+                                textAlign = TextAlign.Center
+                            )
+                            Text(
+                                text = counter.value.toString(),
+                                fontSize = 60.sp,
+                                textAlign = TextAlign.Center
+                            )
+                        }
 
-                        )
+                        IconButton(
+                            onClick = { onDeleteCounter(counter.id) }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Delete,
+                                contentDescription = "Delete counter",
+                                tint = Color.Black
+                            )
+                        }
                     }
                 }
             }
@@ -135,6 +164,7 @@ fun CounterListScreenPreview() {
             counters = listOf(Counter(1L, "Счетчик", 10), Counter(2L, "Счетчик", 10)),
             onAddCounter = {},
             onCounterDetailClick = {},
+            onDeleteCounter = {},
         )
     }
 }

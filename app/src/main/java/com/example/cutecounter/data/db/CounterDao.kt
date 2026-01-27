@@ -19,4 +19,7 @@ interface CounterDao {
     @Query("UPDATE counters SET value = 0 WHERE id = :id")
     suspend fun reset(id: Long)
 
+    @Query("DELETE FROM counters WHERE id = :id")
+    suspend fun delete(id: Long)
+
 }

@@ -35,4 +35,10 @@ class CounterViewModel(
     fun onReset(id: Long) {
         viewModelScope.launch { repository.reset(id) }
     }
+
+    fun deleteCounter(id: Long) {
+        viewModelScope.launch {
+            repository.deleteCounter(id)
+        }
+    }
 }
